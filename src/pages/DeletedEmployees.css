@@ -1,0 +1,92 @@
+.deleted-employees {
+  animation: fadeIn 0.4s ease;
+}
+
+.deleted-employees h1 {
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.deleted-employees p {
+  color: var(--danger);
+  font-size: 0.875rem;
+  margin-bottom: 1.5rem;
+  background: #fee2e2;
+  border-left: 4px solid var(--danger);
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+}
+
+.deleted-table {
+  width: 100%;
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border);
+}
+
+.deleted-table thead {
+  background: rgba(0,0,0,0.02);
+}
+
+.deleted-table th {
+  padding: 1rem;
+  text-align: left;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+}
+
+.deleted-table td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+}
+
+.deleted-table tbody tr {
+  transition: var(--transition);
+  opacity: 0.8;
+}
+
+.deleted-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.03);
+  opacity: 1;
+}
+
+.deleted-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.empty-deleted {
+  text-align: center;
+  padding: 4rem 1.5rem;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  border: 2px dashed var(--border);
+}
+
+.empty-deleted p {
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 768px) {
+  .deleted-employees h1 {
+    font-size: 1.75rem;
+  }
+}
