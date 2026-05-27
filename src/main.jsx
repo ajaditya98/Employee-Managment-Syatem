@@ -9,17 +9,20 @@ import "./index.css";
 import App from "./App";
 import AuthProvider from "./context/AuthContext";
 import { EmployeeProvider } from "./context/EmployeeContext";
+import { DepartmentProvider } from "./context/DepartmentContext";
 
 ReactDOM.createRoot(
   document.getElementById("root")
 ).render(
   <BrowserRouter>
     <AuthProvider>
-      <EmployeeProvider>
-        <App />
+      <DepartmentProvider>
+        <EmployeeProvider>
+          <App />
 
-        <ToastContainer position="top-right" autoClose={2000} />
-      </EmployeeProvider>
+          <ToastContainer position="top-right" autoClose={2000} />
+        </EmployeeProvider>
+      </DepartmentProvider>
     </AuthProvider>
   </BrowserRouter>
 );

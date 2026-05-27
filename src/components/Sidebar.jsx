@@ -32,6 +32,12 @@ function Sidebar({ isOpen, onClose }) {
         </li>
 
         <li>
+          <NavLink to="/departments" onClick={handleLinkClick}>
+            Department
+          </NavLink>
+        </li>
+
+        <li>
           <NavLink to="/deleted-employees" onClick={handleLinkClick}>
             Deleted Employees
           </NavLink>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { toast } from "react-toastify";
 import { useEmployees } from "../context/EmployeeContext";
+import { useDepartments } from "../context/DepartmentContext";
 import "./EmployeeForm.css";
 
 function EmployeeForm({
@@ -42,6 +43,7 @@ function EmployeeForm({
 
   // Handle input changes
   const { employees: ctxEmployees, addEmployee, updateEmployee } = useEmployees();
+  const { departments, loading: loadingDepartments } = useDepartments();
 
   const handleChange = (e) => {
     setEmployee({
@@ -207,16 +209,21 @@ function EmployeeForm({
 
       <div className="form-group">
         <label htmlFor="department">Department <span className="required">*</span></label>
-        <input
+        <select
           id="department"
-          type="text"
           name="department"
-          placeholder="e.g. Engineering"
           value={employee.department}
           onChange={handleChange}
-          disabled={isSubmitting}
+          disabled={isSubmitting || loadingDepartments}
           required
-        />
+        >
+          <option value="">Select Department</option>
+          {departments.map((dept) => (
+            <option key={dept.id} value={dept.department_name}>
+              {dept.department_name}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div className="form-group">

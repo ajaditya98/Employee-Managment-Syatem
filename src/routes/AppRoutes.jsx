@@ -4,6 +4,7 @@ import Login from "../pages/Login";
 import Dashboard from "../pages/Dashboard";
 import Employees from "../pages/Employees";
 import DeletedEmployees from "../pages/DeletedEmployees";
+import Departments from "../pages/Departments";
 
 import ProtectedRoute from "../components/ProtectedRoute";
 
@@ -33,6 +34,16 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <Employees />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Departments */}
+      <Route
+        path="/departments"
+        element={
+          <ProtectedRoute>
+            <Departments />
           </ProtectedRoute>
         }
       />
