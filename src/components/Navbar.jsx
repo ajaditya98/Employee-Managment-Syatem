@@ -3,7 +3,7 @@ import useAuth from "../hooks/useAuth";
 
 function Navbar({ onToggleSidebar }) {
   const navigate = useNavigate();
-  const { logoutUser } = useAuth();
+  const { logoutUser, user } = useAuth();
 
   const handleLogout = () => {
     logoutUser();
@@ -24,7 +24,7 @@ function Navbar({ onToggleSidebar }) {
       </div>
 
       <div className="navbar-right">
-        <span>Welcome Admin</span>
+        <span>Welcome {user?.name || "User"}</span>
         <button
           onClick={handleLogout}
           className="btn btn-danger"

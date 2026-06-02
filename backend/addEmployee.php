@@ -40,19 +40,24 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     // Use prepared statements to prevent SQL Injection
-    $query = "INSERT INTO employees (employeeId, name, email, mobile, department, designation, joiningDate, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+    $query = "INSERT INTO employees (employeeId, name, email, mobile, department, designation, joiningDate, status, approval_status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'approved')";
     
     if ($stmt = mysqli_prepare($conn, $query)) {
         mysqli_stmt_bind_param($stmt, "ssssssss", $employeeId, $name, $email, $mobile, $department, $designation, $joiningDate, $status);
         
-        if (mysqli_stmt_execute($stmt)) {
-            http_response_code(201);
-            echo json_encode(array("message" => "Employee added successfully"));
-        } else {
-            $errNo = mysqli_stmt_errno($stmt);
-            $errStr = mysqli_stmt_error($stmt);
+        try {
+            if (mysqli_stmt_execute($stmt)) {
+                http_response_code(201);
+                echo json_encode(array("message" => "Employee added successfully"));
+            } else {
+                http_response_code(500);
+                echo json_encode(array("message" => "Employee not added"));
+            }
+        } catch (mysqli_sql_exception $e) {
+            $errNo = $e->getCode();
+            $errStr = $e->getMessage();
             
-            if ($errNo === 1062) {
+            if ($errNo === 1062 || strpos($errStr, '1062') !== false) {
                 http_response_code(409); // Conflict
                 if (strpos($errStr, 'email') !== false) {
                     echo json_encode(array("message" => "Email already exists"));

@@ -5,6 +5,9 @@ import Dashboard from "../pages/Dashboard";
 import Employees from "../pages/Employees";
 import DeletedEmployees from "../pages/DeletedEmployees";
 import Departments from "../pages/Departments";
+import EmployeeRegister from "../pages/EmployeeRegister";
+import EmployeeDashboard from "../pages/EmployeeDashboard";
+import AssignTask from "../pages/AssignTask";
 
 import ProtectedRoute from "../components/ProtectedRoute";
 
@@ -18,11 +21,17 @@ function AppRoutes() {
         element={<Login />}
       />
 
-      {/* Dashboard */}
+      {/* Employee Registration */}
+      <Route
+        path="/register"
+        element={<EmployeeRegister />}
+      />
+
+      {/* Admin Dashboard */}
       <Route
         path="/dashboard"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["admin"]}>
             <Dashboard />
           </ProtectedRoute>
         }
@@ -32,7 +41,7 @@ function AppRoutes() {
       <Route
         path="/employees"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["admin"]}>
             <Employees />
           </ProtectedRoute>
         }
@@ -42,18 +51,40 @@ function AppRoutes() {
       <Route
         path="/departments"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["admin"]}>
             <Departments />
           </ProtectedRoute>
         }
       />
 
+      {/* Assign Task */}
+      <Route
+        path="/assign-task"
+        element={
+          <ProtectedRoute allowedRoles={["admin"]}>
+            <AssignTask />
+          </ProtectedRoute>
+        }
+      />
+
+
+
       {/* Deleted Employee */}
       <Route
         path="/deleted-employees"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["admin"]}>
             <DeletedEmployees />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Employee Dashboard */}
+      <Route
+        path="/employee-dashboard"
+        element={
+          <ProtectedRoute allowedRoles={["employee"]}>
+            <EmployeeDashboard />
           </ProtectedRoute>
         }
       />

@@ -38,13 +38,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     
     if ($stmt = mysqli_prepare($conn, $query)) {
         mysqli_stmt_bind_param($stmt, "ssssssss", $name, $email, $mobile, $department, $designation, $joiningDate, $status, $employeeId);
-        
-        if (mysqli_stmt_execute($stmt)) {
-            echo json_encode(array("message" => "Employee updated successfully"));
-        } else {
-            $errNo = mysqli_stmt_errno($stmt);
-            $errStr = mysqli_stmt_error($stmt);
-            if ($errNo === 1062) {
+        try {
+            if (mysqli_stmt_execute($stmt)) {
+                echo json_encode(array("message" => "Employee updated successfully"));
+            } else {
+                http_response_code(500);
+                echo json_encode(array("message" => "Employee not updated"));
+            }
+        } catch (mysqli_sql_exception $e) {
+            $errNo = $e->getCode();
+            $errStr = $e->getMessage();
+            if ($errNo === 1062 || strpos($errStr, '1062') !== false) {
                 http_response_code(409);
                 echo json_encode(array("message" => "Email already exists"));
             } else {

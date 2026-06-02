@@ -31,22 +31,25 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     
     if ($stmt = mysqli_prepare($conn, $query)) {
         mysqli_stmt_bind_param($stmt, "s", $department_name);
-        
-        if (mysqli_stmt_execute($stmt)) {
-            http_response_code(201);
-            $inserted_id = mysqli_insert_id($conn);
-            echo json_encode(array(
-                "message" => "Department added successfully",
-                "department" => array(
-                    "id" => $inserted_id,
-                    "department_name" => $department_name
-                )
-            ));
-        } else {
-            $errNo = mysqli_stmt_errno($stmt);
-            $errStr = mysqli_stmt_error($stmt);
-            
-            if ($errNo === 1062) {
+        try {
+            if (mysqli_stmt_execute($stmt)) {
+                http_response_code(201);
+                $inserted_id = mysqli_insert_id($conn);
+                echo json_encode(array(
+                    "message" => "Department added successfully",
+                    "department" => array(
+                        "id" => $inserted_id,
+                        "department_name" => $department_name
+                    )
+                ));
+            } else {
+                http_response_code(500);
+                echo json_encode(array("message" => "Department not added"));
+            }
+        } catch (mysqli_sql_exception $e) {
+            $errNo = $e->getCode();
+            $errStr = $e->getMessage();
+            if ($errNo === 1062 || strpos($errStr, '1062') !== false) {
                 http_response_code(409); // Conflict
                 echo json_encode(array("message" => "Department name already exists"));
             } else {

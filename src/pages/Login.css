@@ -266,3 +266,57 @@
     font-size: 1.5rem;
   }
 }
+
+/* Role Switcher Styles */
+.role-toggle-container {
+  display: flex;
+  margin-bottom: 1.5rem;
+  background: rgba(30, 41, 59, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  overflow: hidden;
+  padding: 4px;
+}
+
+.role-toggle-btn {
+  flex: 1;
+  background: transparent;
+  color: #64748b;
+  border: none;
+  padding: 0.65rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  border-radius: 9px;
+  transition: all 0.25s ease;
+}
+
+.role-toggle-btn:hover {
+  color: #f8fafc;
+}
+
+.role-toggle-btn.active {
+  background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+}
+
+.register-link-container {
+  text-align: center;
+  margin-top: 1.5rem;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.register-link {
+  color: #818cf8;
+  font-weight: 700;
+  text-decoration: none;
+  margin-left: 0.35rem;
+  transition: color 0.2s ease;
+}
+
+.register-link:hover {
+  color: #a5b4fc;
+  text-decoration: underline;
+}

@@ -9,13 +9,17 @@ import Pagination from "../components/Pagination";
 import ConfirmDialog from "../components/ConfirmDialog";
 import EmployeeDetailsModal from "../components/EmployeeDetailsModal";
 import { useEmployees } from "../context/EmployeeContext";
+import { useDepartments } from "../context/DepartmentContext"; // Added department context
 import "./Employees.css";
 
 function Employees() {
-  const { employees, deletedEmployees, deleteEmployee } = useEmployees();
+  const { employees, deletedEmployees, deleteEmployee, approveEmployee, rejectEmployee } = useEmployees();
+  const { departments } = useDepartments(); // Added departments list
   const location = useLocation();
 
   const [search, setSearch] = useState("");
+  const [selectedDepartment, setSelectedDepartment] = useState("");
+  const [selectedStatus, setSelectedStatus] = useState("");
   const [editEmployee, setEditEmployee] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -48,6 +52,25 @@ function Employees() {
   const normalizedSearch = search.trim().toLowerCase();
 
   const filteredEmployees = employees.filter((emp) => {
+    // 1. Department filter
+    if (selectedDepartment && emp.department !== selectedDepartment) {
+      return false;
+    }
+
+    // 2. Status filter
+    if (selectedStatus) {
+      if (selectedStatus === "Active" && emp.approval_status !== "approved") {
+        return false;
+      }
+      if (selectedStatus === "Pending" && emp.approval_status !== "pending") {
+        return false;
+      }
+      if (selectedStatus === "Inactive" && emp.approval_status !== "rejected") {
+        return false;
+      }
+    }
+
+    // 3. Search query filter
     if (!normalizedSearch) return true;
 
     return [
@@ -55,7 +78,7 @@ function Employees() {
       emp.email,
       emp.department,
       emp.designation,
-      emp.status,
+      emp.employeeId
     ]
       .filter(Boolean)
       .some((value) =>
@@ -112,6 +135,24 @@ function Employees() {
     }
   };
 
+  const handleApprove = async (employee) => {
+    try {
+      await approveEmployee(employee.employeeId);
+      toast.success(`${employee.name} approved successfully`);
+    } catch (err) {
+      toast.error(err.message || "Failed to approve employee");
+    }
+  };
+
+  const handleReject = async (employee) => {
+    try {
+      await rejectEmployee(employee.employeeId);
+      toast.success(`${employee.name} rejected successfully`);
+    } catch (err) {
+      toast.error(err.message || "Failed to reject employee");
+    }
+  };
+
   const handlePageChange = (page) => {
     setCurrentPage(page);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -140,9 +181,6 @@ function Employees() {
           >
             {isFormOpen ? "✕ Close Form" : "＋ Add Employee"}
           </button>
-          <div className="employees-header-search">
-            <SearchBar search={search} setsearch={handleSearch} />
-          </div>
         </div>
       </div>
 
@@ -158,9 +196,47 @@ function Employees() {
         />
       </div>
 
+      {/* Table controls bar */}
+      <div className="table-controls-bar">
+        <div className="search-input-wrap">
+          <SearchBar search={search} setsearch={handleSearch} />
+        </div>
+        <div className="filter-select-group">
+          <select
+            className="filter-select"
+            value={selectedDepartment}
+            onChange={(e) => {
+              setSelectedDepartment(e.target.value);
+              setCurrentPage(1);
+            }}
+          >
+            <option value="">All Departments</option>
+            {departments && departments.map((dept) => (
+              <option key={dept.id} value={dept.department_name}>
+                {dept.department_name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className="filter-select"
+            value={selectedStatus}
+            onChange={(e) => {
+              setSelectedStatus(e.target.value);
+              setCurrentPage(1);
+            }}
+          >
+            <option value="">All Statuses</option>
+            <option value="Active">Active</option>
+            <option value="Pending">Pending Approval</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+      </div>
+
       {filteredEmployees.length === 0 ? (
         <div className="empty-state">
-          <p>No employees match your search.</p>
+          <p>No employees match your criteria.</p>
         </div>
       ) : (
         <>
@@ -169,6 +245,8 @@ function Employees() {
             handleDelete={handleDeleteClick}
             handleEdit={handleEdit}
             handleView={(emp) => setSelectedEmployee(emp)}
+            handleApprove={handleApprove}
+            handleReject={handleReject}
           />
           <Pagination
             currentPage={currentPage}

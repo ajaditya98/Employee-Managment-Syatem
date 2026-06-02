@@ -6,7 +6,7 @@ class EmployeeAPI {
   // Get all employees
   static async getEmployees() {
     try {
-      const response = await fetch("http://localhost/EmployeeManagementSystem/backend/getEmployees.php");
+      const response = await fetch("http://localhost/EmployeeManagementSystem/backend/get_employees.php");
       const data = await response.json();
       if (!response.ok) {
         throw new Error(data.message || "Failed to fetch employees");
@@ -212,6 +212,50 @@ class EmployeeAPI {
       return { deletedCount: ids.length };
     } catch (error) {
       console.error("Error bulk deleting employees:", error);
+      throw error;
+    }
+  }
+
+  // Approve employee registration
+  static async approveEmployee(employeeId) {
+    try {
+      const response = await fetch("http://localhost/EmployeeManagementSystem/backend/approve_employee.php", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ employeeId }),
+      });
+
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to approve employee");
+      }
+      return result;
+    } catch (error) {
+      console.error("Approve employee API error:", error);
+      throw error;
+    }
+  }
+
+  // Reject employee registration
+  static async rejectEmployee(employeeId) {
+    try {
+      const response = await fetch("http://localhost/EmployeeManagementSystem/backend/reject_employee.php", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ employeeId }),
+      });
+
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to reject employee");
+      }
+      return result;
+    } catch (error) {
+      console.error("Reject employee API error:", error);
       throw error;
     }
   }

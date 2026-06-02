@@ -114,6 +114,40 @@ export function EmployeeProvider({ children }) {
     }
   };
 
+  const approveEmployee = async (employeeId) => {
+    try {
+      setError(null);
+      await EmployeeAPI.approveEmployee(employeeId);
+      setEmployees((prev) =>
+        prev.map((e) =>
+          e.employeeId === employeeId
+            ? { ...e, approval_status: "approved", status: "Active" }
+            : e
+        )
+      );
+    } catch (err) {
+      setError(err.message);
+      throw err;
+    }
+  };
+
+  const rejectEmployee = async (employeeId) => {
+    try {
+      setError(null);
+      await EmployeeAPI.rejectEmployee(employeeId);
+      setEmployees((prev) =>
+        prev.map((e) =>
+          e.employeeId === employeeId
+            ? { ...e, approval_status: "rejected", status: "Inactive" }
+            : e
+        )
+      );
+    } catch (err) {
+      setError(err.message);
+      throw err;
+    }
+  };
+
   const getEmployeeById = (id) => employees.find((e) => e.employeeId === id);
 
   return (
@@ -127,6 +161,8 @@ export function EmployeeProvider({ children }) {
         updateEmployee,
         deleteEmployee,
         restoreEmployee,
+        approveEmployee,
+        rejectEmployee,
         getEmployeeById,
         loadEmployees,
         loadDeletedEmployees,

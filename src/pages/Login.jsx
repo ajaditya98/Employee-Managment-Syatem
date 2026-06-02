@@ -1,26 +1,33 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import { validateLogin } from "../validations/loginValidation";
-import { login } from "../services/authService";
 import useAuth from "../hooks/useAuth";
+import AuthAPI from "../services/authAPI";
 import "./Login.css";
 
 function Login() {
   const navigate = useNavigate();
-  const { loginUser, isAuthenticated } = useAuth();
+  const { loginUser, isAuthenticated, userRole, logoutUser } = useAuth();
   const canvasContainerRef = useRef(null);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate("/dashboard");
+      if (userRole === "admin") {
+        navigate("/dashboard");
+      } else if (userRole === "employee") {
+        navigate("/employee-dashboard");
+      } else {
+        logoutUser();
+      }
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, userRole, navigate, logoutUser]);
 
   // Load Three.js and initialize the 3D scene
   useEffect(() => {
@@ -154,7 +161,7 @@ function Login() {
     };
   }, []);
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
     const validationErrors = validateLogin(email, password);
@@ -164,16 +171,22 @@ function Login() {
       return;
     }
 
-    const isValidUser = login(email, password);
-
-    if (!isValidUser) {
-      toast.error("Invalid Credentials! Please try again.");
-      return;
+    setIsSubmitting(true);
+    try {
+      const response = await AuthAPI.login(email, password);
+      loginUser(response.role, response.user);
+      toast.success(response.message || "Login successful!");
+      
+      if (response.role === "admin") {
+        navigate("/dashboard");
+      } else if (response.role === "employee") {
+        navigate("/employee-dashboard");
+      }
+    } catch (error) {
+      toast.error(error.message || "Invalid Credentials! Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    loginUser();
-    toast.success("Welcome back, Admin!");
-    navigate("/dashboard");
   }
 
   return (
@@ -202,8 +215,8 @@ function Login() {
               <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
             </svg>
           </div>
-          <h1>EMS Admin Portal</h1>
-          <p className="login-subtitle">Sign in to manage your organization</p>
+          <h1>EMS Login Portal</h1>
+          <p className="login-subtitle">Sign in to access your portal</p>
         </div>
 
         <form className="login-form" onSubmit={handleSubmit}>
@@ -307,10 +320,15 @@ function Login() {
             {errors.password && <p className="input-error-msg">{errors.password}</p>}
           </div>
 
-          <button type="submit" className="login-btn-submit">
-            Access Dashboard
+          <button type="submit" className="login-btn-submit" disabled={isSubmitting}>
+            {isSubmitting ? "Accessing..." : "Access Dashboard"}
           </button>
         </form>
+
+        <div className="register-link-container">
+          <span>New Employee?</span>
+          <Link to="/register" className="register-link">Register here</Link>
+        </div>
 
         <div className="login-card-footer">
           <p>Protected by multi-layer security protocols.</p>
